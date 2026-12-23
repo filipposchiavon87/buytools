@@ -144,6 +144,7 @@ export class SearchPageComponent extends Component {
       params: currentPathParams = {},
       currentUser,
     } = this.props;
+   
 
     const {
       listingTypePathParam,
@@ -174,6 +175,13 @@ export class SearchPageComponent extends Component {
       currentPathParams,
       currentUser,
     });
+     const isFavoritesOnly = String(parse(location.search).favorites) === 'true';
+let favoriteIds = [];
+try { favoriteIds = JSON.parse(localStorage.getItem('buytools-favorites')) || []; } catch (e) {}
+const filteredListings = isFavoritesOnly
+  ? listings.filter(l => favoriteIds.includes(l.id.uuid))
+  : listings;
+  console.log('FAV DEBUG', location.search, isFavoritesOnly, favoriteIds, listings?.map(l => l.id.uuid));
 
     const sortBy = mode => {
       return sortConfig.active ? (
@@ -298,7 +306,7 @@ export class SearchPageComponent extends Component {
                 sortByComponent={sortBy('desktop')}
                 isSortByActive={sortConfig.active}
                 listingsAreLoaded={listingsAreLoaded}
-                resultsCount={totalItems}
+                resultsCount={isFavoritesOnly ? filteredListings.length : totalItems}
                 searchInProgress={searchInProgress}
                 searchListingsError={searchListingsError}
                 noResultsInfo={noResultsInfo}
@@ -314,7 +322,7 @@ export class SearchPageComponent extends Component {
                 />
                 <SearchResultsPanel
                   className={css.searchListingsPanel}
-                  listings={listings}
+                  listings={filteredListings}
                   pagination={listingsAreLoaded ? pagination : null}
                   search={parse(location.search)}
                   isMapVariant={false}

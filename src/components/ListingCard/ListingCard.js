@@ -20,6 +20,8 @@ import {
 import { getListingCardTranslations } from './ListingCard.helpers';
 
 import css from './ListingCard.module.css';
+import { useFavorites } from '../../containers/SearchPage/useFavorites';
+import { transactionLineItems } from '../../util/api';
 
 const LazyImage = lazyLoadWithDimensions(ResponsiveImage, { nearViewportMargin: 600 });
 
@@ -43,8 +45,11 @@ const LazyImage = lazyLoadWithDimensions(ResponsiveImage, { nearViewportMargin: 
  * @returns {JSX.Element} listing image with fixed aspect ratio or fallback preview
  */
 const ListingCardImage = props => {
+
   const {
     listing,
+    isFavorite,
+    onToggleFavorite,
     setActivePropsMaybe,
     title,
     renderSizes,
@@ -54,6 +59,10 @@ const ListingCardImage = props => {
     aspectRatioClassName,
     lazyLoadImage,
   } = props;
+      const { isFavorite: isFavoriteFromHook, toggleFavorite } = useFavorites();
+  const listingId = listing?.id?.uuid;
+  const isFavoriteEffective = isFavorite ?? isFavoriteFromHook(listingId);
+  const onToggleFavoriteEffective = onToggleFavorite ?? (() => toggleFavorite(listingId));
 
   const firstImage = listing?.images?.[0] || null;
   const variants = firstImage
@@ -77,12 +86,38 @@ const ListingCardImage = props => {
         variants={variants}
         sizes={renderSizes}
       />
+      <button
+  onClick={(e) => {
+    e.stopPropagation();
+    e.preventDefault();
+    onToggleFavorite(listing.id);
+  }}
+  style={{
+    position: 'absolute',
+    top: '10px',
+    right: '10px',
+    zIndex: 10,
+    width: '36px',
+    height: '36px',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    background: 'transparent',
+    border: 'none',
+    cursor: 'pointer',
+    pointerEvents: 'auto',
+  }}
+>
+  <svg width="26" height="26" viewBox="0 0 24 24">
+  <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" style={{ fill: isFavoriteEffective ? 'white' : 'none', stroke: 'white', strokeWidth: '2', strokeLinejoin: 'round' }} />
+</svg>
+</button>
     </AspectRatioWrapper>
   );
 };
 
 /**
- * ListingCard
+ * isFavorite??
  *
  * @component
  * @param {Object} props
@@ -109,15 +144,21 @@ export const ListingCard = props => {
     setActiveListing,
     showAuthorInfo = true,
     lazyLoadImage = true,
+    isFavorite,
+    onToggleFavorite,
   } = props;
+  const { isFavorite: isFavoriteFromHook, toggleFavorite } = useFavorites();
+const listingId = listing?.id?.uuid;
+const isFavoriteEffective = typeof isFavorite !== 'undefined' ? isFavorite : isFavoriteFromHook(listingId);
+const onToggleFavoriteEffective = typeof onToggleFavorite === 'function' ? onToggleFavorite : () => { if (typeof toggleFavorite === 'function') toggleFavorite(listingId); };
+ const translations = getListingCardTranslations(listing, config, intl);
 
-  const translations = getListingCardTranslations(listing, config, intl);
   const {
     titlePlain,
     titleFormatted,
     cardAriaLabel,
     showPrice,
-    priceTooltip,
+    FTooltip,
     priceMessage,
     authorName,
   } = translations;
@@ -166,6 +207,8 @@ export const ListingCard = props => {
           variantPrefix={variantPrefix}
           aspectRatioClassName={aspectRatioClassName}
           lazyLoadImage={lazyLoadImage}
+          isFavorite={isFavoriteEffective}
+          onToggleFavorite={onToggleFavoriteEffective}
         />
       ) : (
         <ListingCardThumbnail
@@ -179,8 +222,9 @@ export const ListingCard = props => {
       )}
       <div className={css.info}>
         {showPrice ? (
-          <div className={css.price} title={priceTooltip}>
+          <div className={css.price} title={FTooltip}>
             {priceMessage}
+          {listing.attributes.publicData?.shippingEnabled ? <div style={{ fontSize: '12px', color: '#666' }}>+ Spedizione</div> : null}
           </div>
         ) : null}
         <div className={css.mainInfo}>

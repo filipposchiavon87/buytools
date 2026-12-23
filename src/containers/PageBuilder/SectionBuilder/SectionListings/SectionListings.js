@@ -273,11 +273,12 @@ const SectionListings = props => {
   useEffect(() => {
     // we use resizeObserver to accomodate for an edge case when this section is rendered within a modal
     if (containerRef.current) {
-      const resizeObserver = new ResizeObserver(entries => {
-        const carouselWidth = entries[0].contentRect.width;
-        containerRef.current.style.setProperty('--carouselWidth', `${carouselWidth}px`);
-        setCarouselWidthConstant(carouselWidth);
-      });
+     const resizeObserver = new ResizeObserver(entries => {
+  if (!entries?.[0] || !containerRef.current) return;
+  const carouselWidth = entries[0].contentRect.width;
+  containerRef.current.style.setProperty('--carouselWidth', `${carouselWidth}px`);
+  setCarouselWidthConstant(carouselWidth)
+});
       resizeObserver.observe(containerRef.current);
 
       return () => {

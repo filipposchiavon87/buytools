@@ -86,6 +86,16 @@ const ProfileMenu = ({ currentPage, currentUser, onLogout, showManageListingsLin
             </NamedLink>
           </MenuItem>
         ) : null}
+        <MenuItem key="FavoritesPage">
+  <NamedLink
+    className={classNames(css.menuLink, currentPageClass('SearchPage'))}
+    name="SearchPage"
+    to={{ search: '?favorites=true' }}
+  >
+    <span className={css.menuItemBorder} />
+    I miei preferiti
+  </NamedLink>
+</MenuItem>
         <MenuItem key="ProfileSettingsPage">
           <NamedLink
             className={classNames(css.menuLink, currentPageClass('ProfileSettingsPage'))}

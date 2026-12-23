@@ -7,23 +7,27 @@ import css from './ListingCard.module.css';
 
 const MIN_LENGTH_FOR_LONG_WORDS = 10;
 
-const priceData = (price, currency, intl) => {
+const priceData = (price, currency, intl, shippingAmount = 0) => {
   if (price && price.currency === currency) {
-    const formattedPrice = formatMoney(intl, price);
-    return { formattedPrice, priceTooltip: formattedPrice };
-  } else if (price) {
-    return {
-      formattedPrice: intl.formatMessage(
-        { id: 'ListingCard.unsupportedPrice' },
-        { currency: price.currency }
-      ),
-      priceTooltip: intl.formatMessage(
-        { id: 'ListingCard.unsupportedPriceTitle' },
-        { currency: price.currency }
-      ),
-    };
+    const commission = Math.round(price.amount * 0.08);
+    const totalAmount = price.amount + shippingAmount + commission;
+   const formattedPrice = formatMoney(intl, Object.assign(Object.create(Object.getPrototypeOf(price)), price, { amount: totalAmount }));
+    return { formattedPrice, priceTitle: formattedPrice, priceTooltip: formattedPrice };
   }
-  return {};
+  return {
+    formattedPrice: intl.formatMessage(
+      { id: 'ListingCard.unsupportedPrice' },
+      { currency: price.currency }
+    ),
+    priceTitle: intl.formatMessage(
+      { id: 'ListingCard.unsupportedPriceTitle' },
+      { currency: price.currency }
+    ),
+    priceTooltip: intl.formatMessage(
+      { id: 'ListingCard.unsupportedPriceTitle' },
+      { currency: price.currency }
+    ),
+  };
 };
 
 /**
@@ -56,7 +60,8 @@ export const getListingCardTranslations = (listing, config, intl) => {
   const listingTypeConfig = validListingTypes.find(conf => conf.listingType === listingType);
 
   const showPrice = displayPrice(listingTypeConfig);
-  const { formattedPrice, priceTooltip } = priceData(price, config.currency, intl);
+const shippingAmount = publicData?.shippingAmountInSubunitsOneItem || 0;
+  const { formattedPrice, priceTooltip } = priceData(price, config.currency, intl, shippingAmount);
 
   const isPriceVariationsInUse = isPriceVariationsEnabled(publicData, listingTypeConfig);
   const hasMultiplePriceVariants = isPriceVariationsInUse && publicData?.priceVariants?.length > 1;

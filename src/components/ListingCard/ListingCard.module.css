@@ -127,3 +127,28 @@
   word-break: break-word;
   hyphens: auto;
 }
+.favoriteButton {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.favoriteButton:hover {
+  transform: scale(1.15);
+}
+
+.favoriteButton:active {
+  transform: scale(0.92);
+}
